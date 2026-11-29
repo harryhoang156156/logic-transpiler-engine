@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { ASTNodeSchema, ASTNode, ModuleContainer } from '../src/schemas.js';
+import { ASTNodeSchema, ASTNode, ModuleContainer, AsyncFunctionBlock } from '../src/schemas.js';
 import { emitTypeScript, GLOBAL_TS_HEADER } from '../src/compiler/ts_emitter.js';
 import { verifyTypeScriptCode, VerificationResult } from '../src/verification/compiler_guard.js';
 
