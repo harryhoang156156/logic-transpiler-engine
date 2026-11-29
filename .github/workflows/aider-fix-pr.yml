@@ -162,8 +162,9 @@ jobs:
 
             git reset --hard "$CHECKPOINT_SHA" >/dev/null
             git clean -f >/dev/null
+            rm -f /tmp/aider-fix-history.md
 
-            PROMPT="IMPORTANT: $OVERVIEW_FILE and dependencies_and_connections.md are READ-ONLY reference documents—do NOT edit them. Edit ONLY the target files loaded in chat (${TARGET_FILES[*]}) to apply these fixes: $FIX_INSTRUCTIONS. Preserve .js extensions on relative imports and update tests if needed. Loop until npm run build and npm run test pass."
+            PROMPT="IMPORTANT: $OVERVIEW_FILE and dependencies_and_connections.md are READ-ONLY reference documents—do NOT edit them. Edit ONLY the target files loaded in chat (${TARGET_FILES[*]}) to apply these fixes: $FIX_INSTRUCTIONS. Preserve .js extensions on relative imports and update tests if needed. Stop immediately once npm run build and npm run test pass."
 
             echo "=================================================="
             echo "Attempting Aider [$PROVIDER] -> $MODEL (Files: ${TARGET_FILES[*]})"
@@ -172,8 +173,8 @@ jobs:
             run_with_idle_timeout aider \
               --model "$MODEL" \
               --edit-format whole \
-              --map-tokens 1024 \
-              --chat-history-file /tmp/aider-fix-history.md \
+              --map-tokens 2048 \
+              --no-suggest-shell-commands \
               --no-detect-urls \
               --no-show-model-warnings \
               --yes \
@@ -205,7 +206,7 @@ jobs:
                 git clean -f >/dev/null
               fi
             else
-              echo "::warning::[$PROVIDER] $MODEL made no file changes (rate-limited or stalled)."
+              echo "::warning::[$PROVIDER] $MODEL made no file changes (rate-limited before editing)."
             fi
             sleep 2
           done
