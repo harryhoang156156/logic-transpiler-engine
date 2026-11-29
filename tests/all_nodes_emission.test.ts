@@ -8,7 +8,7 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
   let emittedCode: string;
   let verificationResult: VerificationResult;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     // Build a comprehensive AST fixture covering all 17 node types
     // Variables must be declared before use via ExpressionBlock statements
     const variableDeclarations: ASTNode[] = [
@@ -343,7 +343,7 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
     emittedCode = emitTypeScript(fullAst, 0, true);
 
     // Verify compilation
-    verificationResult = verifyTypeScriptCode(emittedCode, process.cwd());
+    verificationResult = await verifyTypeScriptCode(emittedCode, process.cwd());
   });
 
   it('should validate the comprehensive AST against ASTNodeSchema', () => {
