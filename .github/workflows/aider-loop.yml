@@ -148,16 +148,20 @@ jobs:
 
             shopt -s globstar nullglob
             EDIT_FILES=()
+            EXTRA_READ_FLAGS=()
             if [[ "$SPEC_FILE" == *integration* ]]; then
               for existing_src in src/**/*.ts; do
                 [ -f "$existing_src" ] && EDIT_FILES+=("$existing_src")
               done
             else
-              # Auto-load any existing src/ or tests/ files explicitly referenced in $SPEC_FILE so Aider sees their full code!
               SPEC_TEXT=$(cat "$SPEC_FILE")
               for existing_file in src/**/*.ts tests/**/*.ts; do
                 if [ -f "$existing_file" ] && [ "$existing_file" != "src/schemas.ts" ] && echo "$SPEC_TEXT" | grep -qF "$existing_file"; then
-                  EDIT_FILES+=("$existing_file")
+                  if [[ "$existing_file" == tests/* ]]; then
+                    EDIT_FILES+=("$existing_file")
+                  else
+                    EXTRA_READ_FLAGS+=(--read "$existing_file")
+                  fi
                 fi
               done
             fi
@@ -181,7 +185,7 @@ jobs:
             if [[ "$SPEC_FILE" == *integration* ]]; then
               PROMPT="IMPORTANT: $SPEC_FILE, $OVERVIEW_FILE, and dependencies_and_connections.md are strictly READ-ONLY reference documents—do NOT edit them. $RESUME_NOTE Follow $SPEC_FILE to wire the components together end-to-end (updating src/main.ts or other src/ files only if needed) and ensure tests/integration.test.ts passes completely (importing from 'vitest', using .js extensions on relative imports). Loop until npm run build and npm run test pass."
             else
-              PROMPT="IMPORTANT: All files loaded as read-only ($OVERVIEW_FILE, dependencies_and_connections.md, src/schemas.ts, and $SPEC_FILE) are strictly REFERENCE DOCUMENTS—do NOT edit them. Any existing target files mentioned in $SPEC_FILE (${EDIT_FILES[*]}) are already loaded in editable chat with their full contents. $RESUME_NOTE Implement or update the exact target files in src/ and tests/ (importing from 'vitest', using .js extensions on relative imports like '../schemas.js') and stop immediately once npm run build and npm run test pass."
+              PROMPT="IMPORTANT: All files loaded as read-only ($OVERVIEW_FILE, dependencies_and_connections.md, src/schemas.ts, $SPEC_FILE, and ${EXTRA_READ_FLAGS[*]}) are strictly REFERENCE DOCUMENTS—do NOT edit them. $RESUME_NOTE Implement or update the exact target files in src/ and tests/ (importing from 'vitest', using .js extensions on relative imports like '../schemas.js') and stop immediately once npm run build and npm run test pass."
             fi
 
             echo "=================================================="
@@ -192,13 +196,13 @@ jobs:
               --model "$MODEL" \
               --edit-format whole \
               --map-tokens 2048 \
-              --max-reflections 1 \
               --no-suggest-shell-commands \
               --no-detect-urls \
               --no-show-model-warnings \
               --yes \
               --auto-commits \
               "${BASE_READ_FLAGS[@]}" \
+              "${EXTRA_READ_FLAGS[@]}" \
               "${EDIT_FILES[@]}" \
               --test-cmd "npm run build && npm run test" \
               --auto-test \
@@ -243,7 +247,7 @@ jobs:
                 fi
               fi
             else
-              echo "::warning::[$PROVIDER] $MODEL made no file changes (rate-limited or stalled)."
+              echo "::warning::[$PROVIDER] $MODEL made no file changes (rate-limited before editing)."
             fi
             sleep 2
           done
