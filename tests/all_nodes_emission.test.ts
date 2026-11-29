@@ -344,6 +344,9 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
 
     // Verify compilation
     verificationResult = await verifyTypeScriptCode(emittedCode, process.cwd());
+    if (!verificationResult.success) {
+      console.error('VERIFICATION ERRORS:', verificationResult.errors);
+    }
   });
 
   it('should validate the comprehensive AST against ASTNodeSchema', () => {
