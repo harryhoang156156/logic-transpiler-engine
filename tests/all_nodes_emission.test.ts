@@ -10,32 +10,7 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
 
   beforeAll(async () => {
     // Build a comprehensive AST fixture covering all 17 node types
-    // Variables must be declared before use via ExpressionBlock statements
-    const variableDeclarations: ASTNode[] = [
-      // Connection variable for Solana nodes
-      {
-        id: 'node_1',
-        type: 'ExpressionBlock',
-        codeSnippet: 'const connection = new Connection(process.env.RPC_URL!, "confirmed");',
-      },
-      // Wallet keypair variable
-      {
-        id: 'node_2',
-        type: 'ExpressionBlock',
-        codeSnippet: 'const walletKeypair = Keypair.fromSecretKey(bs58.decode(process.env.PRIVATE_KEY!));',
-      },
-      // SQLite database variable
-      {
-        id: 'node_3',
-        type: 'ExpressionBlock',
-        codeSnippet: 'const db = new Database("engine.db");',
-      },
-      // Redis client variable
-      {
-        id: 'node_4',
-        type: 'ExpressionBlock',
-        codeSnippet: 'const redis = new Redis(process.env.REDIS_URL!);',
-      },
+    const supportingVariables: ASTNode[] = [
       // Transaction variable for simulation
       {
         id: 'node_5',
@@ -83,12 +58,6 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
         type: 'ExpressionBlock',
         codeSnippet: 'const payload = JSON.stringify({ action: "buy", amount: 1.5 });',
       },
-      // Result variable for Redis pop
-      {
-        id: 'node_13',
-        type: 'ExpressionBlock',
-        codeSnippet: 'let result: string | null = null;',
-      },
       // Account info param for PumpFun listener
       {
         id: 'node_14',
@@ -99,7 +68,7 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
 
     // All 17 node type instances
     const allNodes: ASTNode[] = [
-      ...variableDeclarations,
+      ...supportingVariables,
 
       // 1. Solana_EstablishConnection
       {
@@ -306,12 +275,12 @@ describe('All AST Nodes Emission & Compilation Smoke Test', () => {
         id: 'node_40',
         type: 'LoopInterval',
         loopType: 'setInterval',
-        loopHeader: '() => { console.log("Heartbeat"); }',
+        loopHeader: '1000',
         body: [
           {
             id: 'node_41',
             type: 'ExpressionBlock',
-            codeSnippet: '// Interval callback body',
+            codeSnippet: 'console.log("Heartbeat");',
           },
         ],
       },
